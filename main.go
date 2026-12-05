@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 )
 
 type Tiempo struct {
@@ -44,11 +45,47 @@ func ImprimirTiempo(impr Tiempo) string {
 }
 
 func main() {
-	entrada := []int{
-		16, 22, 52,
-		10, 18, 35, 22, 48, 60, 14, 27, 33, 90, 8, 40,
-		45, 75, 600, 900, 540, 1200, 780, 240,
-		// 86400,
+	// entrada := []int{
+	// 	16, 22, 52,
+	// 	10, 18, 35, 22, 48, 60, 14, 27, 33, 90, 8, 40,
+	// 	45, 75, 600, 900, 540, 1200, 780, 240,
+	// 	// 86400,
+	// }
+
+	fmt.Println("---| Calculadora de Segmentos |---")
+	fmt.Println("Escribe tu segmento en segundos enteros y presiona [Enter].")
+	fmt.Println("Para calcular, pon '0'.")
+
+	var entrada []int
+	for {
+		var calcular int
+		_, error := fmt.Scan(&calcular)
+		if error == io.EOF { // se cerró la entrada (Ctrl+D)
+			fmt.Printf("\n Se cerro el programa. \n")
+			return
+		}
+		if error != nil {
+			fmt.Println("Eso no es un número entero, intenta de nuevo.")
+			var descartar string
+			fmt.Scanln(&descartar) // descarta lo que escribió mal
+			continue
+		}
+		if calcular < 0 {
+			fmt.Println("Usa un números mayores que 0.")
+			continue
+		}
+		if calcular == 0 {
+			if len(entrada) >= 2 {
+				break
+			} else if len(entrada) == 1 {
+				fmt.Println("Ingresa al menos un segmento más.")
+				continue
+			} else {
+				fmt.Println("Ingresa al menos dos segmentos.")
+				continue
+			}
+		}
+		entrada = append(entrada, calcular)
 	}
 
 	var segmentos []Tiempo
