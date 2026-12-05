@@ -22,6 +22,15 @@ func CorregirTiempo(entrada Tiempo) Tiempo {
 	return entrada
 }
 
+func SumarTiempo(a, b Tiempo) Tiempo {
+	resultado := Tiempo{
+		hora:    a.hora + b.hora,
+		minuto:  a.minuto + b.minuto,
+		segundo: a.segundo + b.segundo,
+	}
+	return CorregirTiempo(resultado)
+}
+
 func ImprimirTiempo(impr Tiempo) string {
 	if impr.hora > 0 {
 		return fmt.Sprintf("%d:%02d:%02d", impr.hora, impr.minuto, impr.segundo)
@@ -42,11 +51,39 @@ func main() {
 		// 86400,
 	}
 
-	var suma Tiempo
+	var segmentos []Tiempo
 	for _, v := range entrada {
-		suma.segundo += v
-		suma = CorregirTiempo(suma)
+		t := Tiempo{segundo: v} // t.segundo = v
+		t = CorregirTiempo(t)
+		segmentos = append(segmentos, t)
 	}
 
+	acumulado := make([]Tiempo, len(segmentos))
+	for i := range segmentos {
+		if i < 1 {
+			acumulado[i] = segmentos[i]
+		} else {
+			acumulado[i] = SumarTiempo(acumulado[i-1], segmentos[i])
+		}
+	}
+
+	fmt.Println()
+	fmt.Println("+-------------+----------+----------+")
+	fmt.Println("|  Segmento   |  Tiempo  | T. acumu |")
+	fmt.Println("+-------------+----------+----------+")
+	for s := range segmentos {
+		fmt.Printf("| Segmento %2d ", s+1)
+		fmt.Printf("| %8s ", ImprimirTiempo(segmentos[s]))
+		fmt.Printf("| %8s ", ImprimirTiempo(acumulado[s]))
+		fmt.Printf("| \n")
+	}
+	fmt.Println("+-------------+----------+----------+")
+
+	var suma Tiempo
+	for _, v := range segmentos {
+		suma = SumarTiempo(suma, v)
+	}
+
+	fmt.Println()
 	fmt.Println("El tiempo total es:", ImprimirTiempo(suma))
 }
